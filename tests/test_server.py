@@ -168,6 +168,15 @@ async def test_api_key_is_sent_only_when_defined(
     assert api.requests[0].headers.get("X-Api-Key") == expected
 
 
+async def test_redirects_are_not_followed(api, monkeypatch):
+    monkeypatch.setenv("MCP_API_KEY", "test-key")
+    api.handler = lambda request: httpx.Response(
+        302, headers={"Location": "https://example.com/posts/"}
+    )
+    assert "HTTP 302" in error_text(await call("list_articles"))
+    assert [request.url.host for request in api.requests] == ["www.opus-symmetry.fr"]
+
+
 @pytest.mark.parametrize(("env_port", "expected"), [("4321", 4321), (None, 8000)])
 async def test_main_listens_on_port_variable(monkeypatch, env_port, expected):
     if env_port:

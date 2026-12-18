@@ -56,7 +56,8 @@ READ_ONLY = ToolAnnotations(
 def create_client() -> httpx.AsyncClient:
     key = os.environ.get("MCP_API_KEY")
     headers = {"X-Api-Key": key} if key else {}
-    return httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True, headers=headers)
+    # httpx would forward X-Api-Key to the target of a redirect, even on another host.
+    return httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=False, headers=headers)
 
 
 async def fetch(path: str, params: dict[str, str] | None = None) -> Any:
