@@ -2,29 +2,44 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets AI assistants read [Opus Symmetry](https://www.opus-symmetry.fr), a blog about electricity markets and battery storage.
 
-It is read-only, needs no API key, and gets its data from the blog's public JSON API. Every article comes with its URL so the assistant can cite its source.
+**Public server:** `https://mcp.opus-symmetry.fr/mcp` (Streamable HTTP transport, no authentication, read-only)
+
+**Blog:** <https://www.opus-symmetry.fr>
+
+The server gets its data from the blog's public JSON API. Every article comes with its URL so the assistant can cite its source.
 
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
-| `list_articles()` | Lists all articles with their metadata and excerpt |
-| `search_articles(query)` | Searches article titles and contents |
-| `get_article(slug)` | Returns a full article in Markdown, with its key takeaway |
+| `list_articles()` | Lists all articles with their metadata and a short excerpt. |
+| `search_articles(query)` | Searches article titles and contents, and returns metadata and a short excerpt for each match. |
+| `get_article(slug)` | Returns a full article in Markdown, with its metadata and key takeaway. |
 
-## Add it to an assistant
-
-The server uses the Streamable HTTP transport, at the path `/mcp`. Replace `https://YOUR-DOMAIN` with the address of your deployment.
-
-**Claude (web and desktop):** in the connector settings, add a custom connector with the URL `https://YOUR-DOMAIN/mcp`. No authentication is needed.
+## Connect it to your assistant
 
 **Claude Code:**
 
 ```bash
-claude mcp add --transport http opus-symmetry https://YOUR-DOMAIN/mcp
+claude mcp add --transport http opus-symmetry https://mcp.opus-symmetry.fr/mcp
 ```
 
-**Other assistants:** add a remote MCP server of type Streamable HTTP with the same URL.
+**Claude (web and desktop):** in the connector settings, add a custom connector with the URL `https://mcp.opus-symmetry.fr/mcp`.
+
+**Other MCP clients:** if your client accepts remote HTTP servers, add a configuration like this one:
+
+```json
+{
+  "mcpServers": {
+    "opus-symmetry": {
+      "type": "http",
+      "url": "https://mcp.opus-symmetry.fr/mcp"
+    }
+  }
+}
+```
+
+Key names vary between clients (for example, some expect `streamable-http` as the type, or no type at all), so check your client's documentation.
 
 Then ask, for example: "What does Opus Symmetry say about negative electricity prices?"
 
