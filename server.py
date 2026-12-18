@@ -54,7 +54,9 @@ READ_ONLY = ToolAnnotations(
 
 
 def create_client() -> httpx.AsyncClient:
-    return httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True)
+    key = os.environ.get("MCP_API_KEY")
+    headers = {"X-Api-Key": key} if key else {}
+    return httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True, headers=headers)
 
 
 async def fetch(path: str, params: dict[str, str] | None = None) -> Any:

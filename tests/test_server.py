@@ -51,6 +51,7 @@ def api(monkeypatch):
 
     monkeypatch.setattr(server.httpx, "AsyncClient", client)
     monkeypatch.delenv("BLOG_API_URL", raising=False)
+    monkeypatch.delenv("MCP_API_KEY", raising=False)
     return fake
 
 
@@ -150,6 +151,21 @@ async def test_api_url_comes_from_environment(api, monkeypatch):
     monkeypatch.setenv("BLOG_API_URL", "http://localhost:9999/api/")
     await call("list_articles")
     assert str(api.requests[0].url) == "http://localhost:9999/api/posts/"
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [("list_articles", {}), ("search_articles", {"query": "x"}), ("get_article", {"slug": "x"})],
+)
+@pytest.mark.parametrize(("key", "expected"), [("test-key", "test-key"), ("", None), (None, None)])
+async def test_api_key_is_sent_only_when_defined(
+    api, monkeypatch, tool, arguments, key, expected
+):
+    if key is not None:
+        monkeypatch.setenv("MCP_API_KEY", key)
+    await call(tool, **arguments)
+    assert len(api.requests) == 1
+    assert api.requests[0].headers.get("X-Api-Key") == expected
 
 
 @pytest.mark.parametrize(("env_port", "expected"), [("4321", 4321), (None, 8000)])

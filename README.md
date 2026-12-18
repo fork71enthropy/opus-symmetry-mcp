@@ -64,6 +64,7 @@ npx @modelcontextprotocol/inspector
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BLOG_API_URL` | `https://www.opus-symmetry.fr/api` | Base URL of the blog API |
+| `MCP_API_KEY` | not set | Optional key sent to the blog API in the `X-Api-Key` header |
 | `PORT` | `8000` | Port to listen on (set by Railway) |
 
 ## Tests
